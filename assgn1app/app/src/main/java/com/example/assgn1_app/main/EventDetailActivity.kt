@@ -11,6 +11,8 @@ import androidx.appcompat.app.AppCompatActivity
 import com.example.assgn1_app.R
 import com.example.assgn1_app.eventsPack.EventData
 import com.example.assgn1_app.maps.MapsActivity
+import com.example.assgn1_app.userPreferences.saveEventToFavorites
+import com.example.assgn1_app.userPreferences.removeEventFromFavorites
 import timber.log.Timber
 
 class EventDetailActivity : AppCompatActivity() {
@@ -71,9 +73,14 @@ class EventDetailActivity : AppCompatActivity() {
 
         favoriteButton.setOnClickListener {
             isFavorite = !isFavorite
-            val message = if (isFavorite) "Added '${event.title}' to Favorites" else "Removed '${event.title}' from Favorites"
-            Timber.d("Favorite toggled: $message")
-            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+            if (isFavorite) {
+                saveEventToFavorites(event)
+                Toast.makeText(this, "Added '${event.title}' to Favorites", Toast.LENGTH_SHORT).show()
+            } else {
+                removeEventFromFavorites(event)
+                Toast.makeText(this, "Removed '${event.title}' from Favorites", Toast.LENGTH_SHORT).show()
+            }
+            Timber.d("Favorite toggled: isFavorite=$isFavorite")
         }
 
         addToCalendarButton.setOnClickListener {

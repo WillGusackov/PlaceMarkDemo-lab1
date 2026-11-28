@@ -49,12 +49,31 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
+        val usernameTextView = findViewById<android.widget.TextView>(R.id.usernameTextView)
+        val logoutButton = findViewById<android.widget.ImageButton>(R.id.logoutButton)
+
+        lifecycleScope.launch {
+            val prefs = appStorage.appPreferencesFlow.first()
+            val username = if (prefs.userName.isNotEmpty()) {
+                prefs.userName
+            } else {
+                FirebaseAuth.getInstance().currentUser?.email?.substringBefore("@") ?: "User"
+            }
+            usernameTextView.text = username
+        }
+
+        logoutButton.setOnClickListener {
+            FirebaseAuth.getInstance().signOut()
+            Timber.i("User logged out")
+            recreate()
+        }
+
         val viewMarksButton = findViewById<Button>(R.id.viewMarksButton)
         val addMarkButton = findViewById<Button>(R.id.addMarkButton)
         val viewEventsButton = findViewById<Button>(R.id.viewEventsButton)
 
         viewMarksButton.setOnClickListener {
-            startActivity(Intent(this, MarkListActivity::class.java))
+            startActivity(Intent(this, FavoritesActivity::class.java))
         }
         addMarkButton.setOnClickListener {
             startActivity(Intent(this, AddEditActivity::class.java))

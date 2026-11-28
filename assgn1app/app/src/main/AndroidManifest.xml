@@ -34,7 +34,7 @@
             android:value="${PLACES_API_KEY}" />
 
         <activity
-            android:name=".main.MarkListActivity"
+            android:name=".main.FavoritesActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
