@@ -68,9 +68,31 @@ class EventDetailActivity : AppCompatActivity() {
 
         showOnMapButton.setOnClickListener {
             Timber.d("Show on Map clicked for event id=${event.id}")
-            val intent = Intent(this, MapsActivity::class.java)
-            intent.putExtra("title", event.title)
-            startActivity(intent)
+            val place = if (event.location.isNotEmpty()) event.location else extractPlace(event.description)
+            if (place.equals("Online", ignoreCase = true) || place.isEmpty() || place == "Unknown") {
+                Toast.makeText(this, "This event is Online and does not have a physical location on the map.", Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
+
+            val geocoder = android.location.Geocoder(this, java.util.Locale.getDefault())
+            try {
+                @Suppress("DEPRECATION")
+                val addresses = geocoder.getFromLocationName(place, 1)
+                if (!addresses.isNullOrEmpty()) {
+                    val address = addresses[0]
+                    val intent = Intent(this, MapsActivity::class.java).apply {
+                        putExtra("title", event.title)
+                        putExtra("latitude", address.latitude)
+                        putExtra("longitude", address.longitude)
+                    }
+                    startActivity(intent)
+                } else {
+                    Toast.makeText(this, "Could not find location '$place' on map.", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                Timber.e(e, "Geocoding error for location: $place")
+                Toast.makeText(this, "Error finding location on map.", Toast.LENGTH_SHORT).show()
+            }
         }
 
         favoriteButton.setOnClickListener {
