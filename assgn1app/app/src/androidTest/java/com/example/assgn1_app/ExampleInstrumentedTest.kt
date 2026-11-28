@@ -55,4 +55,10 @@ class ExampleInstrumentedTest {
         onView(withText("Save")).check(matches(isDisplayed()))
         onView(withText("Cancel")).check(matches(isDisplayed()))
     }
+
+    //test if email code is the same
+
+    //test login
+
+    //test sign up
 }

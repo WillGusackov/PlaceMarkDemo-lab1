@@ -33,11 +33,11 @@
             android:textColor="?android:attr/textColorSecondary" />
 
         <EditText
-            android:id="@+id/usernameInput"
+            android:id="@+id/emailInput"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            android:hint="@string/hint_username"
+            android:hint="@string/hint_email"
             android:autofillHints="username,emailAddress"
             android:inputType="textEmailAddress"
             android:minHeight="48dp" />

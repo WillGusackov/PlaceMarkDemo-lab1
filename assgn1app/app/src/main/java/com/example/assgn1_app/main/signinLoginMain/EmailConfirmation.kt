@@ -1,4 +1,4 @@
-package com.example.assgn1_app.userPreferences
+package com.example.assgn1_app.main.signinLoginMain
 
 import android.content.Intent
 import android.os.Bundle
@@ -10,7 +10,7 @@ import com.example.assgn1_app.R
 import com.example.assgn1_app.main.MainActivity
 import timber.log.Timber
 
-class emailConfirmation : AppCompatActivity() {
+class EmailConfirmation : AppCompatActivity() {
 
     private lateinit var codeInput: EditText
     private lateinit var verifyButton: Button

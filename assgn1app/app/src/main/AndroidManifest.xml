@@ -47,7 +47,7 @@
             android:exported="false" />
 
         <activity
-            android:name=".userPreferences.emailConfirmation"
+            android:name=".main.signinLoginMain.EmailConfirmation"
             android:exported="false" />
 
         <activity
@@ -55,11 +55,11 @@
             android:exported="false" />
 
         <activity
-            android:name=".main.SignInActivity"
+            android:name=".main.signinLoginMain.SignInActivity"
             android:exported="false" />
 
         <activity
-            android:name=".main.LoginActivity"
+            android:name=".main.signinLoginMain.LoginActivity"
             android:exported="false" />
 
 
