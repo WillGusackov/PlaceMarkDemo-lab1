@@ -22,9 +22,3 @@ suspend fun saveEvents(events: List<DevEvent>) {
     }
     batch.commit().await()
 }
-
-fun extractPlace(description: String): String {
-    val m = Regex("""\d{4}(.*?)\. More information""").find(description)
-    val raw = m?.groupValues?.get(1)?.trim() ?: return "Unknown"
-    return raw.removePrefix(",").trim().removePrefix("in ").trim().ifEmpty { "Online" }
-}

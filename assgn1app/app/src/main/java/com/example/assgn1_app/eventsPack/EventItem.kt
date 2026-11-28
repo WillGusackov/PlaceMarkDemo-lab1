@@ -7,5 +7,6 @@ data class EventItem(
     var guid: String = "",
     var pubDate: String = "",
     var description: String = "",
-    var category: String = ""
+    var category: String = "",
+    var location: String = ""
 )

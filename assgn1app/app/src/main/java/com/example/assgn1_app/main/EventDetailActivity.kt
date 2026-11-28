@@ -10,6 +10,7 @@ import androidx.core.net.toUri
 import androidx.appcompat.app.AppCompatActivity
 import com.example.assgn1_app.R
 import com.example.assgn1_app.eventsPack.EventData
+import com.example.assgn1_app.eventsPack.extractPlace
 import com.example.assgn1_app.maps.MapsActivity
 import com.example.assgn1_app.userPreferences.saveEventToFavorites
 import com.example.assgn1_app.userPreferences.removeEventFromFavorites
@@ -45,7 +46,8 @@ class EventDetailActivity : AppCompatActivity() {
         categoryText.text = if (event.category.isNotEmpty()) "Category: ${event.category}" else "Category: General"
         descriptionText.text = if (event.description.isNotEmpty()) event.description else "No description available."
         pubDateText.text = if (event.pubDate.isNotEmpty()) event.pubDate else "N/A"
-        coordinatesText.text = "Event ID: ${event.id}"
+        val place = if (event.location.isNotEmpty()) event.location else extractPlace(event.description)
+        coordinatesText.text = place
         linkText.text = if (event.link.isNotEmpty()) event.link else "N/A"
 
         if (event.link.isNotEmpty()) {

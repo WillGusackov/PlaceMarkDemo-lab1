@@ -13,6 +13,7 @@ import com.example.assgn1_app.eventsPack.EventData
 import com.example.assgn1_app.eventsPack.EventItem
 import com.example.assgn1_app.eventsPack.EventParser
 import com.example.assgn1_app.eventsPack.EventsFeed
+import com.example.assgn1_app.eventsPack.extractPlace
 import com.example.assgn1_app.main.signinLoginMain.LoginActivity
 import com.example.assgn1_app.main.signinLoginMain.SignInActivity
 import com.example.assgn1_app.userPreferences.AppStorage
@@ -84,7 +85,8 @@ class MainActivity : AppCompatActivity() {
                             link = devEvent.link,
                             pubDate = devEvent.date ?: "N/A",
                             description = devEvent.description,
-                            category = devEvent.categories.joinToString(", ")
+                            category = devEvent.categories.joinToString(", "),
+                            location = extractPlace(devEvent.description)
                         )
                         EventData.eventsStore.create(eventItem)
                     }

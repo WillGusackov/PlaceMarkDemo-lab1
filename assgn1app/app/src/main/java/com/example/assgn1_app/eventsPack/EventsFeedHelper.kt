@@ -71,3 +71,9 @@ object EventsFeed {
         return events
     }
 }
+
+fun extractPlace(description: String): String {
+    val m = Regex("is happening on [A-Za-z]+ \\d{1,2}, \\d{4}(.*?)\\. More information").find(description)
+    val raw = m?.groupValues?.get(1)?.trim() ?: return "Online"
+    return raw.removePrefix(",").trim().removePrefix("in ").trim().ifEmpty { "Online" }
+}
