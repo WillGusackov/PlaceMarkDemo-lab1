@@ -71,8 +71,8 @@
     <string name="btn_create_account">Create Account</string>
     <string name="btn_already_have_account">Already have an account? Login</string>
     <string name="email_verification_title">Verify Your Email</string>
-    <string name="email_verification_subtitle">Enter the verification code sent to your email address.</string>
+    <string name="email_verification_subtitle">Please check your email to verify</string>
     <string name="hint_verification_code">Enter 6-Digit Code</string>
-    <string name="btn_verify">Verify Code</string>
+    <string name="btn_verify">Verify Email</string>
     <string name="btn_resend_code">Resend Code</string>
 </resources>
