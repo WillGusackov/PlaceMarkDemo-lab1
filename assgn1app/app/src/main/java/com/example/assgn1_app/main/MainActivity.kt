@@ -9,6 +9,10 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.assgn1_app.R
+import com.example.assgn1_app.eventsPack.EventData
+import com.example.assgn1_app.eventsPack.EventItem
+import com.example.assgn1_app.eventsPack.EventParser
+import com.example.assgn1_app.eventsPack.EventsFeed
 import com.example.assgn1_app.main.signinLoginMain.LoginActivity
 import com.example.assgn1_app.main.signinLoginMain.SignInActivity
 import com.example.assgn1_app.userPreferences.AppStorage
@@ -66,6 +70,32 @@ class MainActivity : AppCompatActivity() {
             FirebaseAuth.getInstance().signOut()
             Timber.i("User logged out")
             recreate()
+        }
+
+        // Fetch and update events from EventsFeed every time the user enters the app
+        lifecycleScope.launch {
+            try {
+                val devEvents = EventsFeed.load()
+                if (devEvents.isNotEmpty()) {
+                    EventData.eventsStore.clear()
+                    for (devEvent in devEvents) {
+                        val eventItem = EventItem(
+                            title = devEvent.title,
+                            link = devEvent.link,
+                            pubDate = devEvent.date ?: "N/A",
+                            description = devEvent.description,
+                            category = devEvent.categories.joinToString(", ")
+                        )
+                        EventData.eventsStore.create(eventItem)
+                    }
+                    Timber.i("Successfully updated ${devEvents.size} events from EventsFeed on app entry.")
+                }
+            } catch (e: Exception) {
+                Timber.e(e, "Failed to update events from EventsFeed on app entry; retaining local cache.")
+                if (EventData.eventsStore.findAll().isEmpty()) {
+                    EventParser.loadEventsFromXml(this@MainActivity, EventData.eventsStore)
+                }
+            }
         }
 
         val viewMarksButton = findViewById<Button>(R.id.viewMarksButton)
