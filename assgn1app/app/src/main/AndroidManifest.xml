@@ -34,7 +34,7 @@
             android:value="${PLACES_API_KEY}" />
 
         <activity
-            android:name=".main.MarkListActivity"
+            android:name=".main.FavoritesActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
@@ -47,7 +47,19 @@
             android:exported="false" />
 
         <activity
+            android:name=".main.signinLoginMain.EmailConfirmation"
+            android:exported="false" />
+
+        <activity
             android:name=".main.EventDetailActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".main.signinLoginMain.SignInActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".main.signinLoginMain.LoginActivity"
             android:exported="false" />
 
 

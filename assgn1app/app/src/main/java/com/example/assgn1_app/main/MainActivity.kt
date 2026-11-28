@@ -7,25 +7,65 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import com.example.assgn1_app.R
+import com.example.assgn1_app.main.signinLoginMain.LoginActivity
+import com.example.assgn1_app.main.signinLoginMain.SignInActivity
+import com.example.assgn1_app.userPreferences.AppStorage
+import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import timber.log.Timber
 
 class MainActivity : AppCompatActivity() {
+    private lateinit var appStorage: AppStorage
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        if (Timber.treeCount == 0) {
-            Timber.plant(Timber.DebugTree())
-        }
-        Timber.i("MainActivity initialized & Timber DebugTree planted")
-
         enableEdgeToEdge()
-        setContentView(R.layout.activity_main)
 
+        appStorage = AppStorage(this)
+
+        //====== checking if user is already logged in (username exists in Jetpack DataStore) ==============
+        lifecycleScope.launch {
+            val user = FirebaseAuth.getInstance().currentUser
+            if (user != null && user.isEmailVerified) {
+                // Logged in and verified: show the dashboard
+                setContentView(R.layout.activity_main)
+                setupDashboard()
+                Timber.i("User '${user.email}' is logged in. Loaded dashboard.")
+            } else {
+                setContentView(R.layout.signin_or_login)
+                setupAuthScreen()
+                Timber.i("No verified user found. Loaded signin_or_login.")
+            }
+        }
+    }
+
+    private fun setupDashboard() {
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
+        }
+
+        val usernameTextView = findViewById<android.widget.TextView>(R.id.usernameTextView)
+        val logoutButton = findViewById<android.widget.ImageButton>(R.id.logoutButton)
+
+        lifecycleScope.launch {
+            val prefs = appStorage.appPreferencesFlow.first()
+            val username = if (prefs.userName.isNotEmpty()) {
+                prefs.userName
+            } else {
+                FirebaseAuth.getInstance().currentUser?.email?.substringBefore("@") ?: "User"
+            }
+            usernameTextView.text = username
+        }
+
+        logoutButton.setOnClickListener {
+            FirebaseAuth.getInstance().signOut()
+            Timber.i("User logged out")
+            recreate()
         }
 
         val viewMarksButton = findViewById<Button>(R.id.viewMarksButton)
@@ -33,18 +73,35 @@ class MainActivity : AppCompatActivity() {
         val viewEventsButton = findViewById<Button>(R.id.viewEventsButton)
 
         viewMarksButton.setOnClickListener {
-            Timber.d("Navigating to MarkListActivity")
-            startActivity(Intent(this, MarkListActivity::class.java))
+            startActivity(Intent(this, FavoritesActivity::class.java))
         }
-
         addMarkButton.setOnClickListener {
-            Timber.d("Navigating to AddEditActivity")
             startActivity(Intent(this, AddEditActivity::class.java))
         }
-
         viewEventsButton.setOnClickListener {
-            Timber.d("Navigating to EventListActivity")
             startActivity(Intent(this, EventListActivity::class.java))
+        }
+    }
+
+    private fun setupAuthScreen() {
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.developerSignInButton)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
+
+        val signUpButton = findViewById<Button>(R.id.signUpButton)
+        val loginButton = findViewById<Button>(R.id.loginButton)
+        val developerSignInButton = findViewById<Button>(R.id.developerSignInButton)
+
+        signUpButton.setOnClickListener {
+            startActivity(Intent(this, SignInActivity::class.java))
+        }
+        loginButton.setOnClickListener {
+            startActivity(Intent(this, LoginActivity::class.java))
+        }
+        developerSignInButton.setOnClickListener {
+            Timber.d("Developer sign in clicked")
         }
     }
 }
