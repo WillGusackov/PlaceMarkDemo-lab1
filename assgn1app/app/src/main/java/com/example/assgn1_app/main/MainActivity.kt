@@ -12,6 +12,7 @@ import com.example.assgn1_app.R
 import com.example.assgn1_app.main.signinLoginMain.LoginActivity
 import com.example.assgn1_app.main.signinLoginMain.SignInActivity
 import com.example.assgn1_app.userPreferences.AppStorage
+import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -27,17 +28,16 @@ class MainActivity : AppCompatActivity() {
 
         //====== checking if user is already logged in (username exists in Jetpack DataStore) ==============
         lifecycleScope.launch {
-            val preferences = appStorage.appPreferencesFlow.first()
-            if (preferences.userName.isNotEmpty()) {
-                // User is already logged in then Show main dashboard
+            val user = FirebaseAuth.getInstance().currentUser
+            if (user != null && user.isEmailVerified) {
+                // Logged in and verified: show the dashboard
                 setContentView(R.layout.activity_main)
                 setupDashboard()
-                Timber.i("User '${preferences.userName}' is logged in. Loaded dashboard.")
+                Timber.i("User '${user.email}' is logged in. Loaded dashboard.")
             } else {
-                // Not logged in then Show sign-in / login welcome screen
                 setContentView(R.layout.signin_or_login)
                 setupAuthScreen()
-                Timber.i("No logged in user found. Loaded signin_or_login.")
+                Timber.i("No verified user found. Loaded signin_or_login.")
             }
         }
     }
