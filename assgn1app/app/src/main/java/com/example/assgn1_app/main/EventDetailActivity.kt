@@ -12,8 +12,12 @@ import com.example.assgn1_app.R
 import com.example.assgn1_app.eventsPack.EventData
 import com.example.assgn1_app.eventsPack.extractPlace
 import com.example.assgn1_app.maps.MapsActivity
+import com.example.assgn1_app.userPreferences.AppStorage
 import com.example.assgn1_app.userPreferences.saveEventToFavorites
 import com.example.assgn1_app.userPreferences.removeEventFromFavorites
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import timber.log.Timber
 
 class EventDetailActivity : AppCompatActivity() {
@@ -100,6 +104,22 @@ class EventDetailActivity : AppCompatActivity() {
             if (isFavorite) {
                 saveEventToFavorites(event)
                 Toast.makeText(this, "Added '${event.title}' to Favorites", Toast.LENGTH_SHORT).show()
+
+                lifecycleScope.launch {
+                    val prefs = AppStorage(this@EventDetailActivity).appPreferencesFlow.first()
+                    if (prefs.autoAddFavoritesToCalendar) {
+                        val calendarIntent = Intent(Intent.ACTION_INSERT).apply {
+                            data = CalendarContract.Events.CONTENT_URI
+                            putExtra(CalendarContract.Events.TITLE, event.title)
+                            putExtra(CalendarContract.Events.DESCRIPTION, event.description)
+                        }
+                        try {
+                            startActivity(calendarIntent)
+                        } catch (e: Exception) {
+                            Timber.e(e, "Failed to auto-add event to calendar")
+                        }
+                    }
+                }
             } else {
                 removeEventFromFavorites(event)
                 Toast.makeText(this, "Removed '${event.title}' from Favorites", Toast.LENGTH_SHORT).show()
