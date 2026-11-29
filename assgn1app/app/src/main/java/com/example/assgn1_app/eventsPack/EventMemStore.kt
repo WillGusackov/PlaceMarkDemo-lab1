@@ -10,6 +10,11 @@ class EventMemStore {
         return events
     }
 
+    fun clear() {
+        events.clear()
+        lastId.set(0L)
+    }
+
     fun create(event: EventItem) {
         event.id = lastId.incrementAndGet()
         events.add(event)

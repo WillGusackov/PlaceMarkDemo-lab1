@@ -21,6 +21,7 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
     private lateinit var mMap: GoogleMap
     private var selectedMarker: Marker? = null
     private var selectedLatLng: LatLng = LatLng(53.3498, -6.2603)
+    private var markerTitle: String = "Selected Location"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,6 +29,7 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
 
         val lat = intent.getDoubleExtra("latitude", 53.3498)
         val lon = intent.getDoubleExtra("longitude", -6.2603)
+        markerTitle = intent.getStringExtra("title") ?: "Selected Location"
         selectedLatLng = LatLng(lat, lon)
 
         val mapFragment = supportFragmentManager
@@ -64,7 +66,7 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
         selectedMarker = mMap.addMarker(
             MarkerOptions()
                 .position(latLng)
-                .title("Selected Location")
+                .title(markerTitle)
         )
         mMap.animateCamera(CameraUpdateFactory.newLatLng(latLng))
     }
