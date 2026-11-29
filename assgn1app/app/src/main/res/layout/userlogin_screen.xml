@@ -58,6 +58,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
             android:minHeight="48dp"
+            android:backgroundTint="#61B357"
             android:text="@string/btn_login" />
 
         <Button

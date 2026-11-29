@@ -131,6 +131,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
+            android:backgroundTint="#2E7D32"
             android:text="@string/show_on_map" />
 
         <Button
@@ -138,6 +139,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
+            android:backgroundTint="#BC496C"
             android:text="@string/favorite" />
 
         <Button
@@ -145,6 +147,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
+            android:backgroundTint="#287799"
             android:text="@string/add_to_calendar" />
 
         <Button

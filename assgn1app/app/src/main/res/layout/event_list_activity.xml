@@ -34,6 +34,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_marginEnd="4dp"
+                android:backgroundTint="#3C7381"
                 android:text="Filter Category"
                 android:textSize="12sp" />
 
@@ -43,6 +44,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_marginStart="4dp"
+                android:backgroundTint="#2E7D32"
                 android:text="Sort: Date"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -58,6 +60,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_margin="16dp"
+            android:backgroundTint="@color/quantum_bluegrey800"
             android:text="Back to menu" />
 
     </LinearLayout>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="item_card_background">#000000</color>
+    <color name="item_text_color">#FFFFFF</color>
+    <color name="item_secondary_text_color">#AAAAAA</color>
+</resources>
