@@ -9,4 +9,4 @@ data class EventItem(
     var description: String = "",
     var category: String = "",
     var location: String = ""
-)
+) : java.io.Serializable

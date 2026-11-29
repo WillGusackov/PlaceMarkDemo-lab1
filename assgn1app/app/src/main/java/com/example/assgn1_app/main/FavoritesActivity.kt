@@ -34,8 +34,11 @@ class FavoritesActivity : AppCompatActivity() {
             events = emptyList(),
             listener = object : OnEventListener {
                 override fun onEventClick(event: EventItem) {
-                    Timber.d("Editing event id=${event.id}, title=${event.title}")
-                    editMark(event)
+                    Timber.d("Viewing favorite event detail id=${event.id}, title=${event.title}")
+                    val intent = Intent(this@FavoritesActivity, FavoriteDetailActivity::class.java).apply {
+                        putExtra("event", event)
+                    }
+                    startActivity(intent)
                 }
 
                 override fun onEventLongClick(event: EventItem): Boolean {
@@ -89,12 +92,6 @@ class FavoritesActivity : AppCompatActivity() {
             allFavorites = favorites
             adapter.updateEvents(allFavorites)
         }
-    }
-
-    private fun editMark(mark: EventItem) {
-        val intent = Intent(this, AddEditActivity::class.java)
-        intent.putExtra("id", mark.id)
-        startActivity(intent)
     }
 
     private fun showDeleteConfirmationDialog(mark: EventItem) {

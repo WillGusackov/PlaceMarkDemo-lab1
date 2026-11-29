@@ -39,6 +39,10 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".main.FavoriteDetailActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".main.EventListActivity"
             android:exported="false" />
 
