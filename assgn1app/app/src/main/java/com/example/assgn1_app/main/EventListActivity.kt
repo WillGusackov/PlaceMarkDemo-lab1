@@ -3,6 +3,7 @@ package com.example.assgn1_app.main
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
+import android.widget.SearchView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -19,6 +20,11 @@ class EventListActivity : AppCompatActivity() {
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: EventAdapter
+    private var allEvents: List<EventItem> = emptyList()
+
+    private var currentQuery: String = ""
+    private var currentCategory: String = "All"
+    private var sortAscending: Boolean = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,10 +38,11 @@ class EventListActivity : AppCompatActivity() {
             Timber.d("Loaded events from XML in EventListActivity")
         }
 
+        allEvents = EventData.eventsStore.findAll()
         recyclerView = findViewById(R.id.eventRecyclerView)
 
         adapter = EventAdapter(
-            events = EventData.eventsStore.findAll(),
+            events = allEvents,
             listener = object : OnEventListener {
                 override fun onEventClick(event: EventItem) {
                     Timber.d("Opening event details for id=${event.id}, title=${event.title}")
@@ -55,18 +62,80 @@ class EventListActivity : AppCompatActivity() {
         recyclerView.layoutManager = LinearLayoutManager(this)
         recyclerView.adapter = adapter
 
+        // Search bar
+        val searchBar = findViewById<SearchView>(R.id.searchBar)
+        searchBar.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(query: String?): Boolean = false
+
+            override fun onQueryTextChange(newText: String?): Boolean {
+                currentQuery = newText.orEmpty().lowercase()
+                filterAndSortEvents()
+                return true
+            }
+        })
+
+        // Category Filter Button
+        val categoryFilterButton = findViewById<Button>(R.id.categoryFilterButton)
+        categoryFilterButton.setOnClickListener {
+            showCategoryFilterDialog()
+        }
+
+        // Sort by Date Button
+        val sortDateButton = findViewById<Button>(R.id.sortDateButton)
+        sortDateButton.setOnClickListener {
+            sortAscending = !sortAscending
+            sortDateButton.text = if (sortAscending) "Sort: Oldest ↗" else "Sort: Newest ↘"
+            filterAndSortEvents()
+        }
+
         findViewById<Button>(R.id.returnButton).setOnClickListener {
             Timber.d("EventListActivity finished by return button")
             finish()
         }
+
+        filterAndSortEvents()
     }
 
     override fun onResume() {
         super.onResume()
-        if (::adapter.isInitialized) {
-            Timber.d("EventListActivity resumed - refreshing events list")
-            adapter.updateEvents(EventData.eventsStore.findAll())
+        allEvents = EventData.eventsStore.findAll()
+        filterAndSortEvents()
+    }
+
+    private fun filterAndSortEvents() {
+        var filtered = allEvents.filter { event ->
+            val matchesQuery = event.title.lowercase().contains(currentQuery) ||
+                    event.description.lowercase().contains(currentQuery)
+            val matchesCategory = currentCategory == "All" ||
+                    event.category.contains(currentCategory, ignoreCase = true)
+            matchesQuery && matchesCategory
         }
+
+        filtered = if (sortAscending) {
+            filtered.sortedBy { it.pubDate }
+        } else {
+            filtered.sortedByDescending { it.pubDate }
+        }
+
+        adapter.updateEvents(filtered)
+    }
+
+    private fun showCategoryFilterDialog() {
+        val categories = listOf("All") + allEvents
+            .flatMap { it.category.split(",") }
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+
+        val categoryArray = categories.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("Filter by Category")
+            .setItems(categoryArray) { _, which ->
+                currentCategory = categoryArray[which]
+                findViewById<Button>(R.id.categoryFilterButton).text = if (currentCategory == "All") "Filter Category" else currentCategory
+                filterAndSortEvents()
+            }
+            .show()
     }
 
     private fun showDeleteConfirmationDialog(event: EventItem) {
@@ -76,7 +145,8 @@ class EventListActivity : AppCompatActivity() {
             .setPositiveButton("Delete") { _, _ ->
                 Timber.d("Confirmed deletion of event id=${event.id}")
                 EventData.eventsStore.delete(event.id)
-                adapter.updateEvents(EventData.eventsStore.findAll())
+                allEvents = EventData.eventsStore.findAll()
+                filterAndSortEvents()
             }
             .setNegativeButton("Cancel") { dialog, _ ->
                 Timber.d("Cancelled deletion of event id=${event.id}")
