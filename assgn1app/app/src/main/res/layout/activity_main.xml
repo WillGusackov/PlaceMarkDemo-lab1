@@ -15,13 +15,27 @@
         android:orientation="vertical"
         android:padding="24dp">
 
-        <!-- Top Header: Username and Logout Icon -->
+        <!-- Top Header: User Profile Section (Clickable) and Logout Icon -->
         <LinearLayout
+            android:id="@+id/userProfileLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginBottom="24dp">
+            android:background="@drawable/rounded_grey_bg"
+            android:layout_marginBottom="24dp"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_user"
+                android:contentDescription="User Icon"
+                app:tint="#FFFFFF"
+                android:layout_marginEnd="8dp" />
 
             <TextView
                 android:id="@+id/usernameTextView"
@@ -29,19 +43,19 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="User"
-                android:textSize="20sp"
+                android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="#000000"
+                android:textColor="#FFFFFF"
                 tools:text="Username" />
 
             <ImageButton
                 android:id="@+id/logoutButton"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_logout"
                 android:contentDescription="Log Out"
-                app:tint="#000000" />
+                app:tint="#FFFFFF" />
         </LinearLayout>
 
         <!-- Main Content Centered -->

@@ -2,6 +2,7 @@ package com.example.assgn1_app.main
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -17,6 +18,7 @@ import com.example.assgn1_app.eventsPack.extractPlace
 import com.example.assgn1_app.main.signinLoginMain.LoginActivity
 import com.example.assgn1_app.main.signinLoginMain.SignInActivity
 import com.example.assgn1_app.userPreferences.AppStorage
+import com.example.assgn1_app.userPreferences.UserPrefActivity
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -33,15 +35,23 @@ class MainActivity : AppCompatActivity() {
 
         //====== checking if user is already logged in (username exists in Jetpack DataStore) ==============
         lifecycleScope.launch {
+            val prefs = appStorage.appPreferencesFlow.first()
             val user = FirebaseAuth.getInstance().currentUser
             if (user != null && user.isEmailVerified) {
                 // Logged in and verified: show the dashboard
                 setContentView(R.layout.activity_main)
                 setupDashboard()
+                findViewById<View>(R.id.main)?.setBackgroundResource(
+                    if (prefs.isDarkModeEnabled) R.drawable.backgroundblack else R.drawable.background_main_events
+                )
                 Timber.i("User '${user.email}' is logged in. Loaded dashboard.")
             } else {
                 setContentView(R.layout.signin_or_login)
                 setupAuthScreen()
+                val rootLayout = findViewById<View>(R.id.developerSignInButton)?.rootView ?: findViewById<View>(android.R.id.content)
+                rootLayout?.setBackgroundResource(
+                    if (prefs.isDarkModeEnabled) R.drawable.backgroundblack else R.drawable.background_main_events
+                )
                 Timber.i("No verified user found. Loaded signin_or_login.")
             }
         }
@@ -56,6 +66,11 @@ class MainActivity : AppCompatActivity() {
 
         val usernameTextView = findViewById<android.widget.TextView>(R.id.usernameTextView)
         val logoutButton = findViewById<android.widget.ImageButton>(R.id.logoutButton)
+        val userProfileLayout = findViewById<android.widget.LinearLayout>(R.id.userProfileLayout)
+
+        userProfileLayout.setOnClickListener {
+            startActivity(Intent(this, UserPrefActivity::class.java))
+        }
 
         lifecycleScope.launch {
             val prefs = appStorage.appPreferencesFlow.first()
@@ -65,6 +80,10 @@ class MainActivity : AppCompatActivity() {
                 FirebaseAuth.getInstance().currentUser?.email?.substringBefore("@") ?: "User"
             }
             usernameTextView.text = username
+
+            if (prefs.isDarkModeEnabled) {
+                findViewById<android.widget.TextView>(R.id.mainTitle)?.setTextColor(android.graphics.Color.WHITE)
+            }
         }
 
         logoutButton.setOnClickListener {
